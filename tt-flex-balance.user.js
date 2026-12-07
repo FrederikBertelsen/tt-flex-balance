@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TT FLEX Balance
 // @namespace    https://timetracker.vertica.dk/
-// @version      0.6.2
+// @version      0.6.3
 // @description  Tracks available FLEX hours: surplus over 37h/week on non-FLEX projects, minus FLEX-afvikling hours logged. Shows the week outlook on the badge (over/under the week target if the rest of the week is worked normally; updates live when entries are saved, by riding on the SPA's own refetches), plus hours per issue ([ID] prefix in the description; same-named tickets join into one row). Nothing user-specific is hardcoded.
 // @match        https://timetracker.vertica.dk/*
 // @run-at       document-start
@@ -156,6 +156,21 @@
     EPS: 0.005,
     REFRESH_DEBOUNCE_MS: 1200,
     DEBUG: false,
+    // Public holidays: days off that are neither logged hours nor vacation.
+    // Credited like vacation (value: 1 = full day, 0.5 = half day) so
+    // holiday weeks don't false-flag the baseline check or the outlook.
+    // Only days falling Mon-Fri are listed -- a weekend holiday would
+    // wrongly credit hours toward a day that has no target anyway.
+    // (Store bededag is a normal working day again since 2024.)
+    HOLIDAYS: {
+      '2026-12-24': 1, '2026-12-25': 1,              // Christmas Eve / Day
+      '2027-01-01': 1,                               // New Year's Day (Fri)
+      '2027-03-25': 1, '2027-03-26': 1,              // Maundy Thursday / Good Friday
+      '2027-03-29': 1,                               // Easter Monday
+      '2027-05-06': 1,                               // Ascension Day (Thu)
+      '2027-05-17': 1,                               // Whit Monday
+      '2027-12-24': 1,                               // Christmas Eve (Fri; Dec 25-27 fall on the weekend)
+    },
   };
 
   // ------------------------------------------------------------------- state
@@ -218,6 +233,13 @@
     const monday = new Date(mondayW1);
     monday.setUTCDate(mondayW1.getUTCDate() + (week - 1) * 7);
     return monday;
+  }
+  // A week is "future" if it has not started yet (its ISO week is after the
+  // current one). Future weeks must never be ingested from SPA responses or
+  // counted: they are partially registered and will still change.
+  function isFutureWeek(year, week) {
+    const cur = isoWeekOf(new Date());
+    return year > cur.year || (year === cur.year && week > cur.week);
   }
   function isoWeekDates(year, week) {
     const monday = mondayOfISOWeek(year, week);
@@ -403,6 +425,11 @@
       const week = Number(u.searchParams.get('returnWeek'));
       const year = Number(u.searchParams.get('returnYear'));
       if (!Number.isInteger(year) || !Number.isInteger(week) || week < 1 || week > 53) return;
+      // A week that has not started yet must never be ingested: it is
+      // partially registered and will still change (whether the SPA refetched
+      // it after a save in a future week or because it is being viewed).
+      // The walk fetches it itself once it becomes current.
+      if (isFutureWeek(year, week)) return;
       if (!state.userName && json.entries[0] && json.entries[0].userName) state.userName = json.entries[0].userName;
       cache.weeks[weekKey(year, week)] = weekRowFromEntries(json.entries, year, week);
       saveCache();
@@ -497,9 +524,17 @@
   }
 
   // Aggregated vacation info for the dates of one ISO week (or a single date).
+  // Public holidays (CONFIG.HOLIDAYS) are credited here too, like vacation
+  // days, so every consumer (baseline check, outlook, hasVac) handles them.
   function vacInfoForDates(dateStrs) {
     const info = { full: 0, half: 0, credit: 0 };
     for (const ds of dateStrs) {
+      const holiday = CONFIG.HOLIDAYS[ds];
+      if (holiday) {
+        info.credit = round2(info.credit + dayCredit(ds, holiday >= 1 ? 'FullDay' : 'HalfDay'));
+        if (holiday >= 1) info.full++; else info.half++;
+        continue;
+      }
       const month = cache.vacations[ds.slice(0, 7)];
       const type = month && month.days && month.days[ds];
       if (!type) continue;
@@ -515,7 +550,7 @@
     const cur = isoWeekOf(new Date());
     const curKey = weekKey(cur.year, cur.week);
     const rows = Object.values(cache.weeks)
-      .filter((w) => w.entryCount > 0)
+      .filter((w) => w.entryCount > 0 && !isFutureWeek(w.year, w.week))
       .sort((a, b) => (a.year - b.year) || (a.week - b.week));
 
     // First-week sanity check: if the very first week of history contains
@@ -542,7 +577,7 @@
       if (CONFIG.VACATION_EARNS_SURPLUS) w._surplus = Math.max(0, round2(w.nonFlexHours + vi.credit - CONFIG.BASELINE));
       w._isCurrent = key === curKey;
       const registered = round2(w.nonFlexHours + w.flexHours);
-      const expected = round2(CONFIG.BASELINE - vi.credit);
+      const expected = Math.max(0, round2(CONFIG.BASELINE - vi.credit));
       if (!w._isCurrent && registered < expected - CONFIG.EPS) problems.push(w);
       balance += w._surplus - w.flexHours;
     }

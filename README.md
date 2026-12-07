@@ -33,5 +33,7 @@ Nothing is configured per user; the script learns your user id from the timetrac
 ## Notes
 
 - Vacation is read from the vacation calendar, not from timetracker registrations. If the calendar is unavailable, vacation stats show "–" and the outlook tooltip says so.
+- Weeks that have not started yet are never counted (viewing or saving in a future week can't pollute the balance or trigger a false "under baseline" warning).
+- Public holidays (see `HOLIDAYS` in the script config) are credited like vacation, so holiday weeks aren't judged against the full 37h target.
 - A past week is flagged as an error only if registered hours (plus vacation credit) fall below 37h. Taking a FLEX day or vacation doesn't count as a mistake.
 - Cache is versioned; bumping the script version may trigger a one-time history refetch.
