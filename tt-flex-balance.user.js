@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TT FLEX Balance
 // @namespace    https://timetracker.vertica.dk/
-// @version      0.6.3
+// @version      0.6.4
 // @description  Tracks available FLEX hours: surplus over 37h/week on non-FLEX projects, minus FLEX-afvikling hours logged. Shows the week outlook on the badge (over/under the week target if the rest of the week is worked normally; updates live when entries are saved, by riding on the SPA's own refetches), plus hours per issue ([ID] prefix in the description; same-named tickets join into one row). Nothing user-specific is hardcoded.
 // @match        https://timetracker.vertica.dk/*
 // @run-at       document-start
@@ -58,8 +58,9 @@
  *    with normal hours. Per-day target = 7.5h (Mon-Thu) / 7h (Fri) / 0h
  *    weekend, minus that day's vacation credit. Days before today count
  *    actual logged hours (nonFlex + flex) minus their target; today counts
- *    max(0, logged - target) -- today is assumed normal until you log past
- *    its target; days after today contribute 0. Negative = hours still to
+ *    logged - target as soon as ANY hours are logged on it (a logged day is
+ *    assumed to be in its final state), and is assumed normal (0) while it
+ *    has no entries; days after today contribute 0. Negative = hours still to
  *    work extra to reach the target; positive = slack. Needs no entries yet
  *    this week: an empty week just uses zeros. The number lives on the pill
  *    next to the FLEX balance (visible without opening the panel); a fast
@@ -113,8 +114,9 @@
  *   earliest row, only when it has zero non-flex hours. A mixed first week
  *   (real work + historical adjustment) is kept as-is; no cascading
  *   re-check of the next row, no text matching on the entry description.
- * - FLEX entries are matched by projectId 2023, with a /flex/i name fallback
- *   that console-warns (in case a customer project ever contains "flex").
+ * - FLEX entries are matched by projectId 2023, with a /FLEX/ name fallback
+ *   (uppercase only, so customer projects merely containing "flex" don't
+ *   match) that console-warns.
  * - Issue IDs are only read from the entry's `description` field. If the API
  *   renames that field, the one-time "no description" warning will surface
  *   the entry's keys in the console.
@@ -140,7 +142,7 @@
     FLEX_DAY_HOURS: 7.5,      // used only for the "≈ X FLEX days" stat
     VACATION_EARNS_SURPLUS: false, // see notes above
     FLEX_PROJECT_ID: 2023,    // "01. FLEX afvikling"
-    FLEX_NAME_FALLBACK: /flex/i,
+    FLEX_NAME_FALLBACK: /FLEX/, // uppercase only -- customer projects merely containing "flex" must not match
     ISSUE_ID_RE: /^\[\s*([A-Z][A-Z0-9_]*-[0-9]+)\s*\]/i, // "[DUN-279] ..." at the start of a trimmed description
     ISSUE_NAMES_KEY: 'flexBalanceIssueNames', // user-assigned display names per issue id
     LINEAR_ISSUE_URL: 'https://linear.app/vertica/issue/', // issue ids link here + ID (workspace slug)
@@ -639,9 +641,10 @@
     // week outlook (the big number): projected over/under vs the week target
     // at week's end, assuming every remaining work slot is filled with normal
     // hours. Days before today count actual logged - target; today counts
-    // max(0, logged - target) -- today is assumed normal until you log past
-    // its target; days after today contribute 0. Works without any entries
-    // this week (logged is just 0 everywhere).
+    // logged - target as soon as ANY hours are logged on it (a logged day is
+    // assumed final), and contributes 0 while it has no entries; days after
+    // today contribute 0. Works without any entries this week (logged is
+    // just 0 everywhere).
     const curRow = rows.find((w) => w._isCurrent);
     const todayIdx = localTodayIdx();
     const weekDates = isoWeekDates(cur.year, cur.week);
@@ -656,7 +659,7 @@
         ? (curRow.perDay[d] || 0) + (curRow.perDayFlex ? curRow.perDayFlex[d] || 0 : 0)
         : 0;
       if (d < todayIdx) outlook += logged - target;
-      else if (d === todayIdx) outlook += Math.max(0, logged - target);
+      else if (d === todayIdx) outlook += logged > CONFIG.EPS ? logged - target : 0; // logged today = final state
     }
     state.weekOutlook = { hours: round2(outlook), target: weekTarget, vacCredit };
 
@@ -1000,8 +1003,8 @@
       ? `${fmtHours(ol.target)}h (${fmtHours(CONFIG.BASELINE)}h − ${fmtHours(ol.vacCredit)}h vacation)`
       : `${fmtHours(CONFIG.BASELINE)}h`;
     let tip = 'Projected over/under for this week if you work normal hours '
-      + '(7.5h Mon–Thu, 7h Fri) for the rest of it; today counts as normal '
-      + 'until you log past its target. '
+      + '(7.5h Mon–Thu, 7h Fri) for the rest of it; a day with logged hours '
+      + 'counts as final, an untouched today is assumed normal. '
       + (Math.abs(ol.hours) < CONFIG.EPS
         ? `On track to hit ${tipTarget}.`
         : ol.hours < 0

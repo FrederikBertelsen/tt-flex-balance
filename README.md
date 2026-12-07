@@ -5,7 +5,7 @@ A userscript that shows your available FLEX hours as a small pill on top of the 
 ## What it does
 
 - **FLEX balance**: surplus over the 37h weekly baseline on non-FLEX projects, minus FLEX-afvikling hours you've logged. Shown on a pill (with a dot: green = positive, red = negative, yellow = a past week looks under-registered).
-- **Week outlook**: a second number on the pill, projected over/under vs. this week's target if you work normal hours (7.5h Mon–Thu, 7h Fri) for the rest of the week. Vacation lowers the target. Hover it for details.
+- **Week outlook**: a second number on the pill, projected over/under vs. this week's target if you work normal hours (7.5h Mon–Thu, 7h Fri) for the rest of the week. Days that already have logged hours count as final; an untouched today is assumed normal. Vacation lowers the target. Hover it for details.
 - **Hours per issue**: entries whose description starts with `[ID]` (e.g. `[ABC-123] Fix thing`) are summed per issue (week / total). Click a row for the per-week breakdown, 🔗 opens the ticket. Give two tickets the same nickname (✎ / +) and they join into one row.
 - **Stats & history**: per-week table, 12-month totals/average, "weeks ≥ 37h", vacation days taken/upcoming, weekend hours.
 - **Live updates**: after you save an entry in the timetracker, the pill updates on its own; no reload needed.

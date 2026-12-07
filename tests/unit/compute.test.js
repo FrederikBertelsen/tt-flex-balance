@@ -155,7 +155,7 @@ describe('stats', () => {
 });
 
 describe('week outlook', () => {
-  it('days before today count logged - target; today max(0, logged - target); future days 0', async () => {
+  it('days before today count logged - target; a logged today counts as final; future days 0', async () => {
     await uninstall();
     await install({ now: '2026-12-11T12:00:00Z' }); // Friday of week 50
     flexHandle = boot(); t = flexHandle._test;
@@ -164,11 +164,25 @@ describe('week outlook', () => {
       work(7.5, '2026-12-10'), work(10, '2026-12-11'), work(3, '2026-12-12'),
     ]);
     t.compute();
-    // Mon -2.5, Tue +0.5, Wed +1.5, Thu 0, Fri today max(0, 10-7)=3, Sat after today -> 0
+    // Mon -2.5, Tue +0.5, Wed +1.5, Thu 0, Fri today 10-7=3 (logged -> final), Sat after today -> 0
     expect(state().weekOutlook.hours).toBe(2.5);
     expect(state().weekOutlook.target).toBe(37);
   });
 
+  it('a partially logged today counts as final (Monday with 7h -> -0.5)', () => {
+    // fake "now" is Monday 2026-12-07, so today is the week's first day
+    seed(2026, 50, [work(7, mondayOf[2026][50])]);
+    t.compute();
+    expect(state().weekOutlook.hours).toBe(-0.5); // 7h logged, 0.5h missing so far
+    expect(state().weekOutlook.target).toBe(37);
+  });
+
+  it('an untouched today is assumed normal (contributes 0)', () => {
+    // Monday today, no entries logged today at all
+    seed(2026, 50, [work(10, '2026-12-08')]); // Tuesday only
+    t.compute();
+    expect(state().weekOutlook.hours).toBe(0); // Tue is a future day -> 0
+  });
 
   it('works with an empty week (all zeros)', () => {
     t.compute(); // no entries at all

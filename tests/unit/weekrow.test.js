@@ -102,14 +102,16 @@ describe('weekRowFromEntries: issue extraction', () => {
 });
 
 describe('flex detection', () => {
-  it('projectId 2023 matches; the /flex/i name fallback ALSO matches (and warns)', () => {
+  it('projectId 2023 matches; the /FLEX/ name fallback is uppercase-only', () => {
     const spy = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const byId = t.isFlexEntry({ project: { projectId: 2023, name: 'x' } });
     const byName = t.isFlexEntry({ project: { projectId: 7, name: 'Something FLEXy' } });
     const customer = t.isFlexEntry({ project: { projectId: 7, name: 'Flextronics customer' } });
+    const customerLower = t.isFlexEntry({ project: { projectId: 7, name: 'flexible customer' } });
     expect(byId).toBe(true);
     expect(byName).toBe(true);
-    expect(customer).toBe(true); // documented caveat: any project name containing "flex" matches
+    expect(customer).toBe(false); // 'Flex' is not 'FLEX': customer projects don't match
+    expect(customerLower).toBe(false);
     expect(spy.mock.calls.some((c) => c.join(' ').includes('name-fallback'))).toBe(true);
     spy.mockRestore();
   });
