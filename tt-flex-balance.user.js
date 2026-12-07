@@ -1284,4 +1284,23 @@
     iso: { isoWeekOf, previousWeek, isoWeeksInYear, mondayOfISOWeek, isoWeekDates },
   };
   log('userscript loaded');
+
+  // ------------------------------------------------- test-only export
+  // Attached ONLY when running under the test runner (process.env.VITEST is
+  // never set in a browser). Gives the unit suite access to internals that
+  // are otherwise closured; the production script is unaffected.
+  if (typeof process !== 'undefined' && process.env && process.env.VITEST) {
+    targetWindow.__flex._test = {
+      weekRowFromEntries, isFlexEntry, dayCredit, vacInfoForDates,
+      extractOwnVacationDays, fetchVacationMonth, seedVacationMonth,
+      ensureVacationYear, ingestTimeentriesResponse, isFutureWeek,
+      fetchWeek, collectHistory, compute, render,
+      loadCache, saveCache, clearCache,
+      getState: () => state,
+      getCache: () => cache,
+      __iso: () => ({ isoWeekOf, previousWeek, isoWeeksInYear, mondayOfISOWeek, isoWeekDates }),
+      getUI: () => ({ ui, shadow, setExpanded: (v) => { expanded = v; render(); } }),
+      CONFIG,
+    };
+  }
 })();
