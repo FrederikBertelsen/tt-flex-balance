@@ -1,0 +1,207 @@
+{
+  "samples": {
+    "body": {
+      "_sel": "body",
+      "fontFamily": "Inter, Arial, sans-serif",
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "lineHeight": "20px",
+      "letterSpacing": "normal",
+      "color": "rgb(35, 31, 32)",
+      "backgroundColor": "rgb(255, 255, 255)",
+      "borderTopColor": "rgb(35, 31, 32)",
+      "borderTopWidth": "0px",
+      "borderRadius": "0px",
+      "padding": "0px",
+      "height": "593.422px",
+      "boxShadow": "none",
+      "outline": "rgb(35, 31, 32) none 3px",
+      "textTransform": "none"
+    },
+    "heading": null,
+    "table": {
+      "_sel": "table",
+      "fontFamily": "Inter, Arial, sans-serif",
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "lineHeight": "20px",
+      "letterSpacing": "normal",
+      "color": "rgb(35, 31, 32)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(35, 31, 32)",
+      "borderTopWidth": "0px",
+      "borderRadius": "0px",
+      "padding": "0px",
+      "height": "175.141px",
+      "boxShadow": "none",
+      "outline": "rgb(35, 31, 32) none 3px",
+      "textTransform": "none"
+    },
+    "th": null,
+    "td": {
+      "_sel": "td",
+      "fontFamily": "Inter, Arial, sans-serif",
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "lineHeight": "20px",
+      "letterSpacing": "normal",
+      "color": "rgb(35, 31, 32)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(35, 31, 32)",
+      "borderTopWidth": "0px",
+      "borderRadius": "0px",
+      "padding": "1px 1px 0px",
+      "height": "136px",
+      "boxShadow": "none",
+      "outline": "rgb(35, 31, 32) none 3px",
+      "textTransform": "none"
+    },
+    "input": {
+      "_sel": "input[type=text], input:not([type])",
+      "fontFamily": "Inter, Arial, sans-serif",
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "lineHeight": "20px",
+      "letterSpacing": "normal",
+      "color": "rgb(35, 31, 32)",
+      "backgroundColor": "rgb(255, 255, 255)",
+      "borderTopColor": "rgb(203, 213, 224)",
+      "borderTopWidth": "2px",
+      "borderRadius": "10px",
+      "padding": "25px 15px 5px",
+      "height": "55px",
+      "boxShadow": "none",
+      "outline": "rgb(35, 31, 32) none 3px",
+      "textTransform": "none"
+    },
+    "select": {
+      "_sel": "select",
+      "fontFamily": "Inter, Arial, sans-serif",
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "lineHeight": "normal",
+      "letterSpacing": "normal",
+      "color": "rgb(35, 31, 32)",
+      "backgroundColor": "rgb(255, 255, 255)",
+      "borderTopColor": "rgb(35, 31, 32)",
+      "borderTopWidth": "0px",
+      "borderRadius": "0px",
+      "padding": "0px",
+      "height": "1px",
+      "boxShadow": "none",
+      "outline": "rgb(35, 31, 32) none 3px",
+      "textTransform": "none"
+    },
+    "button": {
+      "_sel": "button, .btn, input[type=submit]",
+      "fontFamily": "Inter, Arial, sans-serif",
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "lineHeight": "20px",
+      "letterSpacing": "normal",
+      "color": "rgb(35, 31, 32)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(35, 31, 32)",
+      "borderTopWidth": "0px",
+      "borderRadius": "0px",
+      "padding": "5px 0px 5px 5px",
+      "height": "auto",
+      "boxShadow": "none",
+      "outline": "rgb(35, 31, 32) none 3px",
+      "textTransform": "none"
+    },
+    "link": {
+      "_sel": "a[href]",
+      "fontFamily": "Inter, Arial, sans-serif",
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "lineHeight": "20px",
+      "letterSpacing": "normal",
+      "color": "rgb(35, 31, 32)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(35, 31, 32)",
+      "borderTopWidth": "0px",
+      "borderRadius": "0px",
+      "padding": "0px",
+      "height": "30px",
+      "boxShadow": "none",
+      "outline": "rgb(35, 31, 32) none 3px",
+      "textTransform": "none"
+    },
+    "badge": null
+  },
+  "sheets": [
+    {
+      "href": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.1.0/css/font-awesome.min.css",
+      "accessible": false,
+      "rules": 0
+    },
+    {
+      "href": "https://timetracker.vertica.dk/client/dist/css/app.944225f9.css",
+      "accessible": true,
+      "rules": 5795
+    },
+    {
+      "href": "(inline)",
+      "accessible": true,
+      "rules": 2
+    },
+    {
+      "href": "https://timetracker.vertica.dk/client/dist/css/app.home.7c12b9cf.css",
+      "accessible": true,
+      "rules": 104
+    }
+  ],
+  "rootVars": {},
+  "framework": {
+    "bootstrap": [],
+    "tailwindish": [
+      "flexbox",
+      "flexboxlegacy",
+      "flex",
+      "flex-col",
+      "bg-gray-900",
+      "flex-wrap",
+      "flex-1",
+      "bg-white-400",
+      "bg-white-100",
+      "rounded-10",
+      "p-10",
+      "rounded-full",
+      "bg-orange-400",
+      "bg-blue-700",
+      "bg-white-300",
+      "flex-shrink-0",
+      "m-0"
+    ],
+    "angular": false,
+    "react": false,
+    "vue": false,
+    "customProps": 0
+  },
+  "classes": {
+    ".table": [
+      ".table { display: table; }"
+    ]
+  },
+  "form": [
+    {
+      "tag": "SELECT",
+      "type": "select-one",
+      "name": "Task",
+      "id": "4",
+      "cls": "sr-only w-full",
+      "container": "entry-form__task-selector w-full"
+    },
+    {
+      "tag": "TEXTAREA",
+      "type": "textarea",
+      "name": "Description",
+      "id": "Description0.859165410448203",
+      "cls": "untouched pristine required formDescription",
+      "placeholder": "",
+      "container": "entry-form__description flex flex-col w-full"
+    }
+  ],
+  "formHtml": "<div data-v-cc33acea=\"\" class=\"relative\"><button data-v-cc33acea=\"\" type=\"button\" title=\"\" class=\"dropdown-selector-trigger text-left py-10 relative rounded-10 w-full h-55 border-2 border-solid flex items-center px-5 xl:px-15 transition-colors ease-in-out duration-200 focus:outline-none bg-white-100 hover:border-gray-700 focus:border-gray-700 border-gray-400 untouched pristine\"><span data-v-cc33acea=\"\" class=\"flex-1 block truncate\"><span data-v-cc33acea=\"\" class=\"dropdown-label text-12 truncate block font-medium text-gray-700\"> Task </span><span data-v-cc33acea=\"\" class=\"dropdown-selected-value truncate font-semibold block text-gray-900\"><span data-v-704a7098=\"\" title=\"Udvikling\">Udvikling</span></span></span><!----><span data-v-cc33acea=\"\" class=\"flex ml-10\"><span data-v-16790527=\"\" data-v-cc33acea=\"\" class=\"inline-block transition-transform duration-200 origin-center w-16 text-gray-900\"><svg data-v-16790527=\"\" role=\"img\" viewBox=\"0 0 16 16\" stroke=\"currentColor\" class=\"svg-icon\"><title data-v-16790527=\"\" id=\"title\">arrow-down</title><desc data-v-16790527=\"\" id=\"description\"></desc><use data-v-16790527=\"\" xlink:href=\"#arrow-down\"></use></svg></span></span></button><select data-v-cc33acea=\"\" id=\"4\" name=\"Task\" tabindex=\"-1\" class=\"sr-only w-full\"><option data-v-cc33acea=\"\" value=\"select\" disabled=\"disabled\"> No task selected </option><option data-v-cc33acea=\"\" value=\"[object Object]\"><span data-v-704a7098=\"\" title=\"AI udfordringer\">AI udfordringer</span></option><option data-"
+}
